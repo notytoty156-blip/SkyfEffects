@@ -1,0 +1,11 @@
+name: SkyfEffects
+version: 1.0.0
+main: ru.skyf.effects.SkyfEffects
+api-version: '26.3'
+commands:
+  effects:
+    description: Меню эффектов
+    aliases: [eff]
+permissions:
+  skyfeffects.admin:
+    default: op

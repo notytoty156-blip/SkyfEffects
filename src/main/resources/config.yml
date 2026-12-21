@@ -1,0 +1,44 @@
+# Как часто рисовать частицы (20 тиков = 1 секунда)
+period-ticks: 4
+# Сколько эффектов можно включить одновременно
+max-active: 3
+# locked: true - эффект надо сначала выдать (награда за ивент или достижение)
+effects:
+  hearts:
+    name: "<red>Сердечки"
+    icon: POPPY
+    particle: HEART
+    count: 1
+  stars:
+    name: "<white>Звёздная пыль"
+    icon: END_ROD
+    particle: END_ROD
+    count: 3
+  sakura:
+    name: "<light_purple>Сакура"
+    icon: CHERRY_SAPLING
+    particle: CHERRY_LEAVES
+    count: 3
+  snow:
+    name: "<aqua>Снежное облако"
+    icon: SNOWBALL
+    particle: SNOWFLAKE
+    count: 4
+  rain:
+    name: "<blue>Дождевая тучка"
+    icon: WATER_BUCKET
+    particle: DUST
+    color: "#8A8F99"
+    count: 10
+  soul:
+    name: "<dark_aqua>Огонь душ"
+    icon: SOUL_LANTERN
+    particle: SOUL_FIRE_FLAME
+    count: 2
+  winner:
+    name: "<gold>Победитель ивента"
+    icon: GOLD_INGOT
+    particle: DUST
+    color: "#FFC400"
+    count: 8
+    locked: true
