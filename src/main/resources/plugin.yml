@@ -1,5 +1,5 @@
 name: SkyfEffects
-version: 4.0.0
+version: 5.0.0
 main: ru.skyf.effects.SkyfEffects
 api-version: '26.3'
 commands:
@@ -7,5 +7,7 @@ commands:
     description: Меню эффектов
     aliases: [eff]
 permissions:
+  skyfeffects.menu:
+    default: op
   skyfeffects.admin:
     default: op

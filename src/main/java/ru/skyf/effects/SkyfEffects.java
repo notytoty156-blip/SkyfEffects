@@ -3,6 +3,7 @@ package ru.skyf.effects;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -23,6 +24,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Vector;
 
 public final class SkyfEffects extends JavaPlugin implements Listener {
 
@@ -35,6 +37,7 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
             new Particle.DustOptions(Color.fromRGB(0x2ECC40), 0.8f),
             new Particle.DustOptions(Color.fromRGB(0x1E90FF), 0.8f),
             new Particle.DustOptions(Color.fromRGB(0x8E44FF), 0.8f)};
+    private static final String MENU_PERMISSION = "skyfeffects.menu";
     private static final int[] CONTENT = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25,
             28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
     // одно крыло: 1 - край, 2 - середина; левый столбец ближе к спине
@@ -46,6 +49,10 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
     private final Map<String, Effect> effects = new LinkedHashMap<>();
     private File dataFile;
     private YamlConfiguration data;
+    private final Map<UUID, Location> lastPositions = new HashMap<>();
+    private Vector motion = new Vector(); // смещение текущего игрока за один тик
+    private boolean follow = true;
+    private int period = 2;
     private int step;
 
     private static final class Menu implements InventoryHolder {
@@ -80,7 +87,7 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
         effects.clear();
         File file = new File(getDataFolder(), "effects.yml");
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
-        if (config.getInt("version") < 4) {
+        if (config.getInt("version") < 5) {
             // старый файл сохраняем рядом и кладём новый
             file.renameTo(new File(getDataFolder(), "effects-old.yml"));
             saveResource("effects.yml", true);
@@ -91,7 +98,7 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
             for (String id : all.getKeys(false)) {
                 try {
                     ConfigurationSection s = all.getConfigurationSection(id);
-                    Part part = Part.valueOf(s.getString("part", "head").toUpperCase(Locale.ROOT));
+                    Part part = Part.valueOf(s.getString("part", "head").toUpperCase(Locale.ROOT).replace("AURA", "BACK"));
                     Style style = Style.valueOf(s.getString("style", "cloud").toUpperCase(Locale.ROOT));
                     String spark = s.getString("spark");
                     Particle particle = spark == null ? null : Particle.valueOf(spark.toUpperCase(Locale.ROOT));
@@ -107,7 +114,8 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
                 }
             }
         }
-        long period = Math.max(1, config.getLong("period-ticks", 3));
+        period = Math.max(1, config.getInt("period-ticks", 2));
+        follow = config.getBoolean("follow", true);
         getServer().getScheduler().runTaskTimer(this, this::draw, period, period);
     }
 
@@ -121,7 +129,15 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
         step++;
         for (Player player : getServer().getOnlinePlayers()) {
             if (player.isDead() || player.getGameMode() == GameMode.SPECTATOR
-                    || player.isInvisible() || player.hasPotionEffect(PotionEffectType.INVISIBILITY)) continue;
+                    || player.isInvisible() || player.hasPotionEffect(PotionEffectType.INVISIBILITY)
+                    || !player.hasPermission(MENU_PERMISSION)) continue;
+            Location now = player.getLocation();
+            Location last = lastPositions.put(player.getUniqueId(), now);
+            motion = new Vector();
+            if (last != null && last.getWorld() == now.getWorld()) {
+                motion = now.toVector().subtract(last.toVector()).multiply(1.0 / period);
+                if (motion.lengthSquared() > 4) motion = new Vector(); // телепорт
+            }
             for (Part part : Part.values()) {
                 Effect e = selected(player, part);
                 if (e != null) animate(player, e);
@@ -130,7 +146,7 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
     }
 
     private void animate(Player p, Effect e) {
-        double t = step * 0.2;
+        double t = step * 0.14;
         double top = p.getHeight();
         switch (e.style()) {
             case CLOUD -> {
@@ -142,7 +158,7 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
                 dot(p, e.main(), 0, top + 0.75, 0, 14, 0.35);
                 dot(p, e.second(), 0, top + 0.85, 0, 8, 0.25);
                 spark(p, e, 0, top + 0.6, 0, 3, 0.3);
-                if (step % 15 == 0) {
+                if (step % 15 == 0 && (!follow || motion.lengthSquared() < 0.0004)) {
                     for (int i = 0; i < 6; i++) {
                         show(p, Particle.ELECTRIC_SPARK, p.getLocation().add(i % 2 * 0.12, top + 0.7 - i * 0.12, 0), 2, 0.02, null);
                     }
@@ -290,16 +306,16 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
                 for (int i = 0; i <= 18; i++) {
                     double f = i / 18.0;
                     double side = -0.75 + f * 1.5;
-                    double y = 0.7 + f * 1.5 + bob;
+                    double y = 2.2 - f * 1.5 + bob;
                     Particle.DustOptions color = i < 5 ? e.second() : e.main();
                     behind(p, color, side, y, 0.35, false);
                     behind(p, color, -side, y, 0.4, false);
                 }
                 for (int i = -2; i <= 2; i++) {
-                    behind(p, e.second(), -0.42 + i * 0.07, 1.03 - i * 0.07 + bob, 0.35, false);
-                    behind(p, e.second(), 0.42 - i * 0.07, 1.03 - i * 0.07 + bob, 0.4, false);
+                    behind(p, e.second(), -0.42 + i * 0.07, 1.87 + i * 0.07 + bob, 0.35, false);
+                    behind(p, e.second(), 0.42 - i * 0.07, 1.87 + i * 0.07 + bob, 0.4, false);
                 }
-                if (step % 5 == 0) spark(p, e, 0, 1.8, 0, 2, 0.6);
+                if (step % 5 == 0) spark(p, e, 0, 1.0, 0, 2, 0.6);
             }
             case SUNWHEEL -> {
                 for (int i = 0; i < 24; i++) {
@@ -421,11 +437,26 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
     }
 
     private void dot(Player p, Particle.DustOptions color, double x, double y, double z, int count, double spread) {
-        show(p, Particle.DUST, p.getLocation().add(x, y, z), count, spread, color);
+        Location at = p.getLocation().add(x, y, z);
+        if (!follow) {
+            show(p, Particle.DUST, at, count, spread, color);
+            return;
+        }
+        // TRAIL живёт заданное число тиков и летит вместе с игроком, поэтому не остаётся шлейфом позади
+        at.add(motion);
+        int life = period + 1;
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        for (int i = 0; i < count; i++) {
+            Location from = at.clone();
+            if (spread > 0) from.add(random.nextGaussian() * spread, random.nextGaussian() * spread / 3,
+                    random.nextGaussian() * spread);
+            Location to = from.clone().add(motion.clone().multiply(life));
+            show(p, Particle.TRAIL, from, 1, 0, new Particle.Trail(to, color.getColor(), life));
+        }
     }
 
     private void spark(Player p, Effect e, double x, double y, double z, int count, double spread) {
-        if (e.spark() != null) show(p, e.spark(), p.getLocation().add(x, y, z), count, spread, null);
+        if (e.spark() != null && (!follow || motion.lengthSquared() < 0.0004)) show(p, e.spark(), p.getLocation().add(x, y, z), count, spread, null);
     }
 
     private void show(Player owner, Particle particle, Location at, int count, double spread, Object extra) {
@@ -510,6 +541,10 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
     }
 
     private void openMain(Player p) {
+        if (!p.hasPermission(MENU_PERMISSION)) {
+            p.sendMessage(text("<#FF8400>Эффекты доступны только спонсорам сервера."));
+            return;
+        }
         Menu menu = frame(TITLE);
         button(menu, 4, head("info", "<bold><white>Skyf<#FF8400>Vanilla", true,
                 "<gray>Эффекты из частиц для вашего персонажа.",
@@ -571,7 +606,7 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
         if (!(event.getView().getTopInventory().getHolder() instanceof Menu menu)) return;
         event.setCancelled(true);
         Runnable action = menu.actions.get(event.getRawSlot());
-        if (action == null || !(event.getWhoClicked() instanceof Player p)) return;
+        if (action == null || !(event.getWhoClicked() instanceof Player p) || !p.hasPermission(MENU_PERMISSION)) return;
         p.playSound(p.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.0f);
         getServer().getScheduler().runTask(this, () -> {
             if (p.getOpenInventory().getTopInventory().getHolder() == menu) action.run();

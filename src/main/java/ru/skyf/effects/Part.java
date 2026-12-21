@@ -4,9 +4,8 @@ import org.bukkit.Material;
 
 public enum Part {
     HEAD("Над головой", Material.GOLDEN_HELMET),
-    BACK("За спиной", Material.ELYTRA),
-    FEET("Под ногами", Material.GOLDEN_BOOTS),
-    AURA("Вокруг тела", Material.NETHER_STAR);
+    BACK("Туловище", Material.LEATHER_CHESTPLATE),
+    FEET("Под ногами", Material.GOLDEN_BOOTS);
 
     public final String title;
     public final Material icon;

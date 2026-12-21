@@ -1,11 +1,13 @@
 # Версию не менять.
-# part: head, back, feet, aura
+# part: head, back (туловище), feet
 # style: cloud, storm, halo, crown, orbit, galaxy, wings, demon, helix, vortex, rune, atom, solar, rainbow, phoenix,
 # butterfly, swords, sunwheel, bloom, pulse, dragon, sphere, tornado, fireflies
 # color и color2 - два цвета, spark - дополнительные частицы
 # locked: true - эффект надо сначала выдать
-version: 4
-period-ticks: 3
+version: 5
+period-ticks: 2
+# follow: true - эффект держится на игроке при ходьбе; false - обычные крупные частицы со шлейфом
+follow: true
 effects:
   hearts:
     part: head
@@ -168,7 +170,7 @@ effects:
     color: "#1E90FF"
     color2: "#8FE3FF"
   dragon:
-    part: aura
+    part: back
     style: dragon
     name: "<red>Дракон"
     icon: DRAGON_HEAD
@@ -177,14 +179,14 @@ effects:
     spark: FLAME
     locked: true
   shield:
-    part: aura
+    part: back
     style: sphere
     name: "<aqua>Энергетический щит"
     icon: SHIELD
     color: "#38D6FF"
     color2: "#FFFFFF"
   tornado:
-    part: aura
+    part: back
     style: tornado
     name: "<gray>Торнадо"
     icon: WIND_CHARGE
@@ -192,7 +194,7 @@ effects:
     color2: "#6E7681"
     spark: SNOWFLAKE
   fireflies:
-    part: aura
+    part: back
     style: fireflies
     name: "<yellow>Светлячки"
     icon: GLOWSTONE_DUST
