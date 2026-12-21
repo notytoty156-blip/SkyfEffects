@@ -38,6 +38,7 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
             new Particle.DustOptions(Color.fromRGB(0x1E90FF), 0.8f),
             new Particle.DustOptions(Color.fromRGB(0x8E44FF), 0.8f)};
     private static final String MENU_PERMISSION = "skyfeffects.menu";
+    private static final Particle.DustOptions CORE = new Particle.DustOptions(Color.fromRGB(0xFF3B30), 0.8f);
     private static final int[] CONTENT = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25,
             28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
     // одно крыло: 1 - край, 2 - середина; левый столбец ближе к спине
@@ -87,7 +88,7 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
         effects.clear();
         File file = new File(getDataFolder(), "effects.yml");
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
-        if (config.getInt("version") < 5) {
+        if (config.getInt("version") < 6) {
             // старый файл сохраняем рядом и кладём новый
             file.renameTo(new File(getDataFolder(), "effects-old.yml"));
             saveResource("effects.yml", true);
@@ -186,17 +187,18 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
             case ORBIT -> {
                 for (int i = 0; i < 3; i++) {
                     double a = t + Math.PI * 2 * i / 3;
-                    double x = Math.cos(a) * 0.65, z = Math.sin(a) * 0.65;
-                    double y = top + 0.15 + Math.sin(a * 2) * 0.2;
-                    dot(p, e.main(), x, y, z, 1, 0);
-                    dot(p, e.second(), Math.cos(a - 0.3) * 0.65, y, Math.sin(a - 0.3) * 0.65, 1, 0);
-                    if (step % 5 == 0) spark(p, e, x, y + 0.1, z, 1, 0);
+                    for (int tail = 0; tail < 6; tail++) {
+                        double b = a - tail * 0.12;
+                        dot(p, tail < 3 ? e.main() : e.second(), Math.cos(b) * 0.65, top - 0.15, Math.sin(b) * 0.65,
+                                tail < 2 ? 3 : 1, tail < 2 ? 0.03 : 0);
+                    }
+                    if (step % 6 == 0) spark(p, e, Math.cos(a) * 0.65, top - 0.1, Math.sin(a) * 0.65, 1, 0);
                 }
             }
             case GALAXY -> {
-                for (int arm = 0; arm < 3; arm++) {
+                for (int arm = 0; arm < 4; arm++) {
                     for (int i = 1; i <= 7; i++) {
-                        double a = t + Math.PI * 2 * arm / 3 + i * 0.45;
+                        double a = t + Math.PI * 2 * arm / 4 + i * 0.45;
                         double r = i * 0.11;
                         dot(p, i < 4 ? e.main() : e.second(), Math.cos(a) * r, top + 0.7 - r * 0.2, Math.sin(a) * r, 1, 0);
                     }
@@ -220,13 +222,14 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
             }
             case VORTEX -> {
                 for (int arm = 0; arm < 4; arm++) {
-                    for (int i = 0; i < 7; i++) {
-                        double r = 1.1 - i * 0.13;
-                        double a = t + Math.PI * arm / 2 + i * 0.5;
-                        dot(p, i < 3 ? e.second() : e.main(), Math.cos(a) * r, 0.08 + i * 0.05, Math.sin(a) * r, 1, 0);
+                    for (int i = 0; i < 24; i++) {
+                        double r = 1.2 - i * 0.045;
+                        double a = t + Math.PI * arm / 2 + i * 0.16;
+                        dot(p, i < 10 ? e.second() : e.main(), Math.cos(a) * r, 0.08 + i * 0.018, Math.sin(a) * r, 1, 0);
                     }
                 }
-                if (step % 3 == 0) spark(p, e, 0, 0.2, 0, 2, 0.4);
+                circle(p, e.main(), 0.2, 0.55, 14, -t * 2);
+                if (step % 3 == 0) spark(p, e, 0, 0.3, 0, 3, 0.4);
             }
             case RUNE -> {
                 circle(p, e.main(), 1.15, 0.08, 36, t * 0.3);
@@ -245,6 +248,8 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
                 if (step % 4 == 0) spark(p, e, 0, 0.3, 0, 3, 0.6);
             }
             case ATOM -> {
+                dot(p, e.main(), 0, top + 0.65, 0, 12, 0.06);
+                dot(p, CORE, 0, top + 0.65, 0, 10, 0.04);
                 for (int k = 0; k < 3; k++) {
                     double turn = k * Math.PI / 3 + t * 0.15;
                     for (int i = 0; i < 12; i++) {
@@ -255,11 +260,10 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
                 }
             }
             case SOLAR -> {
-                dot(p, e.main(), 0, top + 0.7, 0, 8, 0.08);
-                circle(p, e.second(), 0.45, top + 0.7, 8, t * 0.1);
-                dot(p, e.second(), Math.cos(t * 1.6) * 0.45, top + 0.7, Math.sin(t * 1.6) * 0.45, 5, 0.04);
-                dot(p, BLUE, Math.cos(t * 0.8) * 0.8, top + 0.75, Math.sin(t * 0.8) * 0.8, 7, 0.06);
-                spark(p, e, Math.cos(t * 0.8) * 0.8, top + 0.95, Math.sin(t * 0.8) * 0.8, 1, 0);
+                circle(p, e.main(), 0.42, top + 0.35, 48, t * 0.3);
+                circle(p, e.second(), 0.36, top + 0.35, 40, -t * 0.3);
+                circle(p, e.main(), 0.39, top + 0.38, 44, t * 0.3);
+                if (step % 6 == 0) spark(p, e, 0, top + 0.4, 0, 1, 0.35);
             }
             case RAINBOW -> {
                 double yaw = Math.toRadians(p.getBodyYaw());
@@ -303,15 +307,17 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
             }
             case SWORDS -> {
                 double bob = Math.sin(step * 0.15) * 0.06;
-                for (int i = 0; i <= 18; i++) {
-                    double f = i / 18.0;
+                for (int i = 0; i <= 36; i++) {
+                    double f = i / 36.0;
                     double side = -0.75 + f * 1.5;
                     double y = 2.2 - f * 1.5 + bob;
-                    Particle.DustOptions color = i < 5 ? e.second() : e.main();
+                    Particle.DustOptions color = i < 10 ? e.second() : e.main();
                     behind(p, color, side, y, 0.35, false);
+                    behind(p, color, side + 0.045, y + 0.045, 0.35, false);
+                    behind(p, color, -side - 0.045, y + 0.045, 0.4, false);
                     behind(p, color, -side, y, 0.4, false);
                 }
-                for (int i = -2; i <= 2; i++) {
+                for (double i = -2.5; i <= 2.5; i += 0.5) {
                     behind(p, e.second(), -0.42 + i * 0.07, 1.87 + i * 0.07 + bob, 0.35, false);
                     behind(p, e.second(), 0.42 - i * 0.07, 1.87 + i * 0.07 + bob, 0.4, false);
                 }
@@ -342,8 +348,11 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
             }
             case PULSE -> {
                 for (int k = 0; k < 3; k++) {
-                    double f = ((step + k * 7) % 21) / 21.0;
-                    circle(p, k == 1 ? e.second() : e.main(), 0.2 + f * 1.5, 0.08 + Math.sin(f * Math.PI) * 0.25, 28, 0);
+                    double f = ((step + k * 9) % 27) / 27.0;
+                    double r = 0.2 + f * 1.5;
+                    double y = 0.08 + Math.sin(f * Math.PI) * 0.25;
+                    circle(p, e.main(), r, y, 64, 0);
+                    circle(p, e.second(), r - 0.1, y - 0.04, 48, 0.05);
                 }
             }
             case DRAGON -> {
@@ -367,10 +376,12 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
                 circle(p, e.second(), 1.15, 1.0 + Math.sin(t) * 0.5, 24, -t);
             }
             case TORNADO -> {
-                for (int i = 0; i < 30; i++) {
-                    double r = 0.3 + i * 0.028;
-                    double a = t * 2 + i * 0.7;
-                    dot(p, i % 3 == 0 ? e.second() : e.main(), Math.cos(a) * r, i * 0.075, Math.sin(a) * r, 2, 0.05);
+                for (int arm = 0; arm < 3; arm++) {
+                    for (int i = 0; i < 36; i++) {
+                        double r = 0.25 + i * 0.027;
+                        double a = t * 2.5 + i * 0.28 + Math.PI * 2 * arm / 3;
+                        dot(p, arm == 0 ? e.second() : e.main(), Math.cos(a) * r, i * 0.065, Math.sin(a) * r, 1, 0);
+                    }
                 }
                 if (step % 3 == 0) spark(p, e, 0, 0.2, 0, 3, 0.5);
             }
@@ -420,9 +431,14 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
                 double side = out * Math.cos(flap);
                 double back = 0.3 + out * Math.sin(flap);
                 double y = 1.95 - row * 0.14 - lower;
-                for (int mirror = -1; mirror <= 1; mirror += 2) {
-                    dot(p, cell == '1' ? e.main() : e.second(),
-                            -cos * side * mirror + sin * back, y, -sin * side * mirror - cos * back, 1, 0);
+                for (int sub = 0; sub < 4; sub++) {
+                    double side2 = side + (sub % 2) * 0.07 * Math.cos(flap);
+                    double back2 = back + (sub % 2) * 0.07 * Math.sin(flap);
+                    double y2 = y - (sub / 2) * 0.07;
+                    for (int mirror = -1; mirror <= 1; mirror += 2) {
+                        dot(p, cell == '1' ? e.main() : e.second(),
+                                -cos * side2 * mirror + sin * back2, y2, -sin * side2 * mirror - cos * back2, 1, 0);
+                    }
                 }
             }
         }
@@ -528,7 +544,10 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
         menu.inventory = getServer().createInventory(menu, 54, text(title));
         for (int slot = 0; slot < 54; slot++) {
             int row = slot / 9, column = slot % 9;
-            if (row != 0 && row != 5 && column != 0 && column != 8) continue;
+            if (row != 0 && row != 5 && column != 0 && column != 8) {
+                menu.inventory.setItem(slot, item(Material.GRAY_STAINED_GLASS_PANE, " ", false));
+                continue;
+            }
             Material glass = (row + column) % 2 == 0 ? Material.BLACK_STAINED_GLASS_PANE : Material.ORANGE_STAINED_GLASS_PANE;
             menu.inventory.setItem(slot, item(glass, " ", false));
         }
@@ -546,7 +565,7 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
             return;
         }
         Menu menu = frame(TITLE);
-        button(menu, 4, head("info", "<bold><white>Skyf<#FF8400>Vanilla", true,
+        button(menu, 4, head("info", "<bold><white>Skyf<#FF8400>Vanilla", false,
                 "<gray>Эффекты из частиц для вашего персонажа.",
                 "<gray>В каждом разделе можно выбрать по одному.",
                 "<dark_gray>Открыть меню: /effects"), null);
@@ -573,19 +592,40 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
         p.openInventory(menu.inventory);
     }
 
+    // ровные ряды по центру меню
+    private static List<Integer> centered(int count) {
+        List<Integer> slots = new ArrayList<>();
+        if (count <= 0) return slots;
+        int perRow = count > 20 ? 7 : 5;
+        int rows = (count + perRow - 1) / perRow;
+        int firstRow = 1 + (4 - rows) / 2;
+        int left = count;
+        for (int r = 0; r < rows; r++) {
+            int inRow = (left + rows - r - 1) / (rows - r);
+            left -= inRow;
+            for (int offset = -inRow / 2; offset <= inRow / 2; offset++) {
+                if (offset == 0 && inRow % 2 == 0) continue;
+                slots.add((firstRow + r) * 9 + 4 + offset);
+            }
+        }
+        return slots;
+    }
+
     private void openPart(Player p, Part part, int page) {
         List<Effect> list = effects.values().stream().filter(e -> e.part() == part).toList();
         int pages = Math.max(1, (list.size() + CONTENT.length - 1) / CONTENT.length);
-        Menu menu = frame(TITLE + " <dark_gray>" + (page + 1) + "/" + pages);
+        Menu menu = frame(pages > 1 ? TITLE + " <dark_gray>" + (page + 1) + "/" + pages : TITLE);
         button(menu, 4, head(part.key(), "<#FF8400><bold>" + part.title, false, "<gray>Выберите один эффект"), null);
         Effect now = selected(p, part);
-        for (int i = 0; i < CONTENT.length && page * CONTENT.length + i < list.size(); i++) {
+        int shown = Math.min(CONTENT.length, list.size() - page * CONTENT.length);
+        List<Integer> slots = centered(shown);
+        for (int i = 0; i < shown; i++) {
             Effect e = list.get(page * CONTENT.length + i);
             boolean open = allowed(p, e);
             boolean on = now != null && now.id().equals(e.id());
             String state = !open ? "<red>Заблокирован: награда за ивент"
                     : on ? "<green>Включён. Нажмите, чтобы выключить" : "<yellow>Нажмите, чтобы включить";
-            button(menu, CONTENT[i], head(open ? e.id() : "lock", e.name(), on, state),
+            button(menu, slots.get(i), head(open ? e.id() : "lock", e.name(), on, state),
                     !open ? null : () -> {
                         set(p, "selected." + part.key(), on ? null : e.id());
                         openPart(p, part, page);

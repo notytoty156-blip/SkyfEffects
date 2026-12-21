@@ -4,7 +4,7 @@
 # butterfly, swords, sunwheel, bloom, pulse, dragon, sphere, tornado, fireflies
 # color и color2 - два цвета, spark - дополнительные частицы
 # locked: true - эффект надо сначала выдать
-version: 5
+version: 6
 period-ticks: 2
 # follow: true - эффект держится на игроке при ходьбе; false - обычные крупные частицы со шлейфом
 follow: true
@@ -25,14 +25,6 @@ effects:
     color: "#FFFFFF"
     color2: "#7B5CFF"
     spark: END_ROD
-  sakura:
-    part: head
-    style: cloud
-    name: "<light purple>Цветение сакуры"
-    icon: CHERRY_SAPLING
-    color: "#FFB7D5"
-    color2: "#FFFFFF"
-    spark: CHERRY_LEAVES
   snow:
     part: head
     style: halo
@@ -41,14 +33,6 @@ effects:
     color: "#BFEFFF"
     color2: "#3FA9F5"
     spark: SNOWFLAKE
-  rain:
-    part: head
-    style: storm
-    name: "<blue>Грозовая туча"
-    icon: WATER_BUCKET
-    color: "#7A7F8C"
-    color2: "#3C404A"
-    spark: FALLING_WATER
   crown:
     part: head
     style: crown
@@ -102,7 +86,7 @@ effects:
   ring_soul:
     part: feet
     style: vortex
-    name: "<dark aqua>Воронка душ"
+    name: "<dark_aqua>Воронка душ"
     icon: SOUL_LANTERN
     color: "#00E5FF"
     color2: "#005F7F"
@@ -110,7 +94,7 @@ effects:
   ring_magic:
     part: feet
     style: rune
-    name: "<light purple>Магическая печать"
+    name: "<light_purple>Магическая печать"
     icon: AMETHYST_SHARD
     color: "#B04CFF"
     color2: "#FF7BF2"
@@ -134,10 +118,10 @@ effects:
   solar:
     part: head
     style: solar
-    name: "<yellow>Солнечная система"
+    name: "<yellow>Нимб ангела"
     icon: SUNFLOWER
-    color: "#FFC400"
-    color2: "#FF6A00"
+    color: "#FFD23F"
+    color2: "#FFF3B0"
     spark: END_ROD
   rainbow:
     part: head
