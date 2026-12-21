@@ -1,99 +1,123 @@
-# part: head (над головой), back (за спиной), feet (под ногами)
+# Версию не менять.
+# part: head, back, feet
+# style: cloud, storm, halo, crown, orbit, galaxy, wings, demon, helix, vortex, rune
+# color и color2 - два цвета, spark - дополнительные частицы
 # locked: true - эффект надо сначала выдать
-# count действует только на эффекты над головой
-period-ticks: 4
+version: 3
+period-ticks: 3
 effects:
   hearts:
     part: head
-    name: "<red>Сердечки"
+    style: orbit
+    name: "<red>Танец сердец"
     icon: POPPY
-    particle: HEART
-    count: 1
+    color: "#FF2D55"
+    color2: "#FF9EBB"
+    spark: HEART
   stars:
     part: head
-    name: "<white>Звёздная пыль"
-    icon: END_ROD
-    particle: END_ROD
-    count: 3
+    style: galaxy
+    name: "<white>Галактика"
+    icon: NETHER_STAR
+    color: "#FFFFFF"
+    color2: "#7B5CFF"
+    spark: END_ROD
   sakura:
     part: head
-    name: "<light_purple>Сакура"
+    style: cloud
+    name: "<light purple>Цветение сакуры"
     icon: CHERRY_SAPLING
-    particle: CHERRY_LEAVES
-    count: 3
+    color: "#FFB7D5"
+    color2: "#FFFFFF"
+    spark: CHERRY_LEAVES
   snow:
     part: head
-    name: "<aqua>Снежное облако"
+    style: halo
+    name: "<aqua>Ледяной нимб"
     icon: SNOWBALL
-    particle: SNOWFLAKE
-    count: 4
+    color: "#BFEFFF"
+    color2: "#3FA9F5"
+    spark: SNOWFLAKE
   rain:
     part: head
-    name: "<blue>Дождевая тучка"
+    style: storm
+    name: "<blue>Грозовая туча"
     icon: WATER_BUCKET
-    particle: DUST
-    color: "#8A8F99"
-    count: 10
+    color: "#7A7F8C"
+    color2: "#3C404A"
+    spark: FALLING_WATER
   crown:
     part: head
+    style: crown
     name: "<gold>Корона победителя"
     icon: GOLD_INGOT
-    particle: DUST
     color: "#FFC400"
-    count: 8
+    color2: "#FF2D2D"
+    spark: END_ROD
     locked: true
   angel:
     part: back
+    style: wings
     name: "<white>Крылья ангела"
     icon: FEATHER
-    particle: DUST
-    color: "#FFFFFF"
-    count: 1
+    color: "#FFD97A"
+    color2: "#FFFFFF"
+    spark: END_ROD
   demon:
     part: back
+    style: demon
     name: "<red>Крылья демона"
     icon: REDSTONE
-    particle: DUST
-    color: "#B00020"
-    count: 1
+    color: "#1A0005"
+    color2: "#C1001F"
+    spark: SMOKE
   flame:
     part: back
-    name: "<gold>Огненные крылья"
+    style: wings
+    name: "<gold>Крылья феникса"
     icon: BLAZE_POWDER
-    particle: FLAME
-    count: 1
+    color: "#FF3B00"
+    color2: "#FFC300"
+    spark: FLAME
   champion:
     part: back
-    name: "<yellow>Крылья чемпиона"
+    style: demon
+    name: "<#FF8400>Крылья SkyfVanilla"
     icon: NETHER_STAR
-    particle: DUST
-    color: "#FFD700"
-    count: 1
+    color: "#FF8400"
+    color2: "#111111"
+    spark: END_ROD
     locked: true
   ring_fire:
     part: feet
-    name: "<gold>Огненное кольцо"
+    style: helix
+    name: "<gold>Огненный вихрь"
     icon: MAGMA_CREAM
-    particle: FLAME
-    count: 1
+    color: "#FFD000"
+    color2: "#FF4500"
+    spark: FLAME
   ring_soul:
     part: feet
-    name: "<dark_aqua>Круг душ"
+    style: vortex
+    name: "<dark aqua>Воронка душ"
     icon: SOUL_LANTERN
-    particle: SOUL_FIRE_FLAME
-    count: 1
+    color: "#00E5FF"
+    color2: "#005F7F"
+    spark: SOUL_FIRE_FLAME
   ring_magic:
     part: feet
-    name: "<light_purple>Магический круг"
+    style: rune
+    name: "<light purple>Магическая печать"
     icon: AMETHYST_SHARD
-    particle: DUST
     color: "#B04CFF"
-    count: 1
+    color2: "#FF7BF2"
+    spark: WITCH
   ring_green:
     part: feet
-    name: "<green>Изумрудный круг"
+    style: rune
+    name: "<green>Изумрудная печать"
     icon: EMERALD
-    particle: DUST
     color: "#2ECC71"
-    count: 1
+    color2: "#B6FF5C"
+    spark: HAPPY_VILLAGER
     locked: true
