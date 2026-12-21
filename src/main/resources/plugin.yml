@@ -1,5 +1,5 @@
 name: SkyfEffects
-version: 3.0.0
+version: 4.0.0
 main: ru.skyf.effects.SkyfEffects
 api-version: '26.3'
 commands:

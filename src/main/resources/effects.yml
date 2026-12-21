@@ -1,9 +1,10 @@
 # Версию не менять.
-# part: head, back, feet
-# style: cloud, storm, halo, crown, orbit, galaxy, wings, demon, helix, vortex, rune
+# part: head, back, feet, aura
+# style: cloud, storm, halo, crown, orbit, galaxy, wings, demon, helix, vortex, rune, atom, solar, rainbow, phoenix,
+# butterfly, swords, sunwheel, bloom, pulse, dragon, sphere, tornado, fireflies
 # color и color2 - два цвета, spark - дополнительные частицы
 # locked: true - эффект надо сначала выдать
-version: 3
+version: 4
 period-ticks: 3
 effects:
   hearts:
@@ -73,7 +74,7 @@ effects:
     spark: SMOKE
   flame:
     part: back
-    style: wings
+    style: phoenix
     name: "<gold>Крылья феникса"
     icon: BLAZE_POWDER
     color: "#FF3B00"
@@ -81,8 +82,8 @@ effects:
     spark: FLAME
   champion:
     part: back
-    style: demon
-    name: "<#FF8400>Крылья SkyfVanilla"
+    style: sunwheel
+    name: "<#FF8400>Колесо SkyfVanilla"
     icon: NETHER_STAR
     color: "#FF8400"
     color2: "#111111"
@@ -114,10 +115,87 @@ effects:
     spark: WITCH
   ring_green:
     part: feet
-    style: rune
-    name: "<green>Изумрудная печать"
+    style: bloom
+    name: "<green>Изумрудный цветок"
     icon: EMERALD
     color: "#2ECC71"
     color2: "#B6FF5C"
     spark: HAPPY_VILLAGER
     locked: true
+  atom:
+    part: head
+    style: atom
+    name: "<aqua>Атом"
+    icon: HEART_OF_THE_SEA
+    color: "#00E5FF"
+    color2: "#4A6FA5"
+  solar:
+    part: head
+    style: solar
+    name: "<yellow>Солнечная система"
+    icon: SUNFLOWER
+    color: "#FFC400"
+    color2: "#FF6A00"
+    spark: END_ROD
+  rainbow:
+    part: head
+    style: rainbow
+    name: "<light_purple>Радуга"
+    icon: PRISMARINE_CRYSTALS
+    color: "#FFFFFF"
+    color2: "#FFFFFF"
+    spark: END_ROD
+  butterfly:
+    part: back
+    style: butterfly
+    name: "<aqua>Крылья бабочки"
+    icon: PINK_TULIP
+    color: "#00C2FF"
+    color2: "#FF5FD2"
+  swords:
+    part: back
+    style: swords
+    name: "<gray>Скрещённые мечи"
+    icon: IRON_SWORD
+    color: "#DDE6F0"
+    color2: "#C9962C"
+    spark: END_ROD
+  waves:
+    part: feet
+    style: pulse
+    name: "<blue>Волны"
+    icon: PRISMARINE_SHARD
+    color: "#1E90FF"
+    color2: "#8FE3FF"
+  dragon:
+    part: aura
+    style: dragon
+    name: "<red>Дракон"
+    icon: DRAGON_HEAD
+    color: "#D00000"
+    color2: "#FFB000"
+    spark: FLAME
+    locked: true
+  shield:
+    part: aura
+    style: sphere
+    name: "<aqua>Энергетический щит"
+    icon: SHIELD
+    color: "#38D6FF"
+    color2: "#FFFFFF"
+  tornado:
+    part: aura
+    style: tornado
+    name: "<gray>Торнадо"
+    icon: WIND_CHARGE
+    color: "#C9D1D9"
+    color2: "#6E7681"
+    spark: SNOWFLAKE
+  fireflies:
+    part: aura
+    style: fireflies
+    name: "<yellow>Светлячки"
+    icon: GLOWSTONE_DUST
+    color: "#E8FF3A"
+    color2: "#8CFF66"
+    spark: END_ROD

@@ -26,7 +26,15 @@ import org.bukkit.potion.PotionEffectType;
 
 public final class SkyfEffects extends JavaPlugin implements Listener {
 
-    private static final String TITLE = "<shadow:black><bold><white>Skyf<#FF8400>Vanilla</bold></shadow>";
+    private static final String TITLE = "<bold><black>Skyf<#FF8400>Vanilla";
+    private static final Particle.DustOptions BLUE = new Particle.DustOptions(Color.fromRGB(0x2F80FF), 0.8f);
+    private static final Particle.DustOptions[] RAINBOW_COLORS = {
+            new Particle.DustOptions(Color.fromRGB(0xFF2D2D), 0.8f),
+            new Particle.DustOptions(Color.fromRGB(0xFF8C00), 0.8f),
+            new Particle.DustOptions(Color.fromRGB(0xFFE600), 0.8f),
+            new Particle.DustOptions(Color.fromRGB(0x2ECC40), 0.8f),
+            new Particle.DustOptions(Color.fromRGB(0x1E90FF), 0.8f),
+            new Particle.DustOptions(Color.fromRGB(0x8E44FF), 0.8f)};
     private static final int[] CONTENT = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25,
             28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
     // одно крыло: 1 - край, 2 - середина; левый столбец ближе к спине
@@ -72,7 +80,7 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
         effects.clear();
         File file = new File(getDataFolder(), "effects.yml");
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
-        if (config.getInt("version") < 3) {
+        if (config.getInt("version") < 4) {
             // старый файл сохраняем рядом и кладём новый
             file.renameTo(new File(getDataFolder(), "effects-old.yml"));
             saveResource("effects.yml", true);
@@ -220,6 +228,165 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
                 }
                 if (step % 4 == 0) spark(p, e, 0, 0.3, 0, 3, 0.6);
             }
+            case ATOM -> {
+                for (int k = 0; k < 3; k++) {
+                    double turn = k * Math.PI / 3 + t * 0.15;
+                    for (int i = 0; i < 12; i++) {
+                        double a = Math.PI * 2 * i / 12 + (i == 0 ? 0 : t * 0.1);
+                        atom(p, e.second(), a, turn, top + 0.65, 1);
+                    }
+                    atom(p, e.main(), t * 2 + k * 2, turn, top + 0.65, 5);
+                }
+            }
+            case SOLAR -> {
+                dot(p, e.main(), 0, top + 0.7, 0, 8, 0.08);
+                circle(p, e.second(), 0.45, top + 0.7, 8, t * 0.1);
+                dot(p, e.second(), Math.cos(t * 1.6) * 0.45, top + 0.7, Math.sin(t * 1.6) * 0.45, 5, 0.04);
+                dot(p, BLUE, Math.cos(t * 0.8) * 0.8, top + 0.75, Math.sin(t * 0.8) * 0.8, 7, 0.06);
+                spark(p, e, Math.cos(t * 0.8) * 0.8, top + 0.95, Math.sin(t * 0.8) * 0.8, 1, 0);
+            }
+            case RAINBOW -> {
+                double yaw = Math.toRadians(p.getBodyYaw());
+                for (int band = 0; band < RAINBOW_COLORS.length; band++) {
+                    double r = 0.75 - band * 0.07;
+                    for (int i = 0; i <= 14; i++) {
+                        double a = Math.PI * i / 14;
+                        dot(p, RAINBOW_COLORS[band], Math.cos(yaw) * Math.cos(a) * r, top + 0.2 + Math.sin(a) * r,
+                                Math.sin(yaw) * Math.cos(a) * r, 1, 0);
+                    }
+                }
+                if (step % 4 == 0) spark(p, e, 0, top + 0.3, 0, 2, 0.7);
+            }
+            case PHOENIX -> {
+                double flap = Math.sin(step * 0.25) * 0.15;
+                for (int feather = 0; feather < 6; feather++) {
+                    double angle = 1.15 - feather * 0.34 + flap;
+                    double length = 1.5 - feather * 0.14;
+                    for (int i = 1; i <= 8; i++) {
+                        double f = i / 8.0;
+                        behind(p, i < 5 ? e.main() : e.second(), Math.cos(angle) * length * f,
+                                1.35 + Math.sin(angle) * length * f - f * f * 0.25, 0.3 + f * 0.25, true);
+                    }
+                }
+                for (int i = 0; i < 9; i++) {
+                    behind(p, i < 4 ? e.main() : e.second(), 0.05 + Math.sin(step * 0.3 + i * 0.6) * 0.12,
+                            0.9 - i * 0.1, 0.35 + i * 0.07, true);
+                }
+                if (step % 3 == 0) spark(p, e, 0, 1.0, 0, 3, 0.7);
+            }
+            case BUTTERFLY -> {
+                for (int i = 0; i < 24; i++) {
+                    double a = Math.PI * 2 * i / 24;
+                    behind(p, e.main(), 0.68 + Math.cos(a) * 0.55, 1.6 + Math.sin(a) * 0.32 + Math.cos(a) * 0.18, 0.3, true);
+                    behind(p, e.main(), 0.5 + Math.cos(a) * 0.36, 0.85 + Math.sin(a) * 0.3 - Math.cos(a) * 0.12, 0.3, true);
+                    if (i % 3 == 0) {
+                        behind(p, e.second(), 0.75 + Math.cos(a) * 0.2, 1.65 + Math.sin(a) * 0.13, 0.3, true);
+                        behind(p, e.second(), 0.52 + Math.cos(a) * 0.12, 0.83 + Math.sin(a) * 0.1, 0.3, true);
+                    }
+                }
+            }
+            case SWORDS -> {
+                double bob = Math.sin(step * 0.15) * 0.06;
+                for (int i = 0; i <= 18; i++) {
+                    double f = i / 18.0;
+                    double side = -0.75 + f * 1.5;
+                    double y = 0.7 + f * 1.5 + bob;
+                    Particle.DustOptions color = i < 5 ? e.second() : e.main();
+                    behind(p, color, side, y, 0.35, false);
+                    behind(p, color, -side, y, 0.4, false);
+                }
+                for (int i = -2; i <= 2; i++) {
+                    behind(p, e.second(), -0.42 + i * 0.07, 1.03 - i * 0.07 + bob, 0.35, false);
+                    behind(p, e.second(), 0.42 - i * 0.07, 1.03 - i * 0.07 + bob, 0.4, false);
+                }
+                if (step % 5 == 0) spark(p, e, 0, 1.8, 0, 2, 0.6);
+            }
+            case SUNWHEEL -> {
+                for (int i = 0; i < 24; i++) {
+                    double a = t * 0.5 + Math.PI * 2 * i / 24;
+                    behind(p, e.main(), Math.cos(a) * 0.65, 1.35 + Math.sin(a) * 0.65, 0.4, false);
+                    if (i % 2 == 0) behind(p, e.second(), Math.cos(-a) * 0.3, 1.35 + Math.sin(-a) * 0.3, 0.4, false);
+                }
+                for (int ray = 0; ray < 8; ray++) {
+                    double a = t * 0.5 + Math.PI * ray / 4;
+                    for (int i = 1; i <= 3; i++) {
+                        double r = 0.65 + i * (ray % 2 == 0 ? 0.17 : 0.09);
+                        behind(p, ray % 2 == 0 ? e.main() : e.second(), Math.cos(a) * r, 1.35 + Math.sin(a) * r, 0.4, false);
+                    }
+                }
+            }
+            case BLOOM -> {
+                for (int i = 0; i < 70; i++) {
+                    double a = Math.PI * 2 * i / 70;
+                    double r = 0.25 + Math.abs(Math.cos(a * 2.5)) * 1.0;
+                    dot(p, e.main(), Math.cos(a + t * 0.2) * r, 0.08, Math.sin(a + t * 0.2) * r, 1, 0);
+                }
+                circle(p, e.second(), 0.2, 0.1, 10, -t);
+                if (step % 3 == 0) spark(p, e, 0, 0.2, 0, 3, 0.8);
+            }
+            case PULSE -> {
+                for (int k = 0; k < 3; k++) {
+                    double f = ((step + k * 7) % 21) / 21.0;
+                    circle(p, k == 1 ? e.second() : e.main(), 0.2 + f * 1.5, 0.08 + Math.sin(f * Math.PI) * 0.25, 28, 0);
+                }
+            }
+            case DRAGON -> {
+                for (int i = 0; i < 24; i++) {
+                    double a = t * 1.2 - i * 0.22;
+                    double y = 1.1 + Math.sin(a * 1.5) * 0.65;
+                    int size = i == 0 ? 14 : i < 8 ? 4 : i < 16 ? 2 : 1;
+                    dot(p, i % 4 < 2 ? e.main() : e.second(), Math.cos(a), y, Math.sin(a), size, i == 0 ? 0.12 : 0.04);
+                    if (i == 0) spark(p, e, Math.cos(a + 0.3), y, Math.sin(a + 0.3), 3, 0.08);
+                }
+            }
+            case SPHERE -> {
+                for (int m = 0; m < 3; m++) {
+                    double turn = t * 0.4 + m * Math.PI / 3;
+                    for (int i = 0; i < 20; i++) {
+                        double a = Math.PI * 2 * i / 20;
+                        dot(p, e.main(), Math.cos(turn) * Math.sin(a) * 1.15, 1.0 + Math.cos(a) * 1.15,
+                                Math.sin(turn) * Math.sin(a) * 1.15, 1, 0);
+                    }
+                }
+                circle(p, e.second(), 1.15, 1.0 + Math.sin(t) * 0.5, 24, -t);
+            }
+            case TORNADO -> {
+                for (int i = 0; i < 30; i++) {
+                    double r = 0.3 + i * 0.028;
+                    double a = t * 2 + i * 0.7;
+                    dot(p, i % 3 == 0 ? e.second() : e.main(), Math.cos(a) * r, i * 0.075, Math.sin(a) * r, 2, 0.05);
+                }
+                if (step % 3 == 0) spark(p, e, 0, 0.2, 0, 3, 0.5);
+            }
+            case FIREFLIES -> {
+                for (int i = 0; i < 9; i++) {
+                    double a = t * (0.3 + i * 0.06) + i * 2.1;
+                    double x = Math.cos(a) * (0.8 + i % 3 * 0.25);
+                    double z = Math.sin(a * 1.3) * (0.8 + i % 2 * 0.35);
+                    double y = 1.0 + Math.sin(a * 0.9 + i) * 0.9;
+                    if ((step / 4 + i) % 5 != 0) dot(p, i % 2 == 0 ? e.main() : e.second(), x, y, z, 3, 0.03);
+                    if ((step + i * 3) % 27 == 0) spark(p, e, x, y, z, 1, 0);
+                }
+            }
+        }
+    }
+
+    private void atom(Player p, Particle.DustOptions color, double a, double turn, double height, int count) {
+        double x = Math.cos(a) * 0.6, z = Math.sin(a) * 0.3, y = Math.sin(a) * 0.45;
+        dot(p, color, x * Math.cos(turn) - z * Math.sin(turn), height + y,
+                x * Math.sin(turn) + z * Math.cos(turn), count, count > 1 ? 0.04 : 0);
+    }
+
+    // точка за спиной: side - вбок от позвоночника, y - высота, depth - отступ назад
+    private void behind(Player p, Particle.DustOptions color, double side, double y, double depth, boolean mirrored) {
+        if (p.isGliding() || p.isSwimming() || p.isSleeping()) return;
+        double yaw = Math.toRadians(p.getBodyYaw());
+        double sin = Math.sin(yaw), cos = Math.cos(yaw);
+        if (p.isSneaking()) y -= 0.25;
+        for (int mirror = -1; mirror <= 1; mirror += 2) {
+            double s = mirrored ? side * mirror : side;
+            dot(p, color, -cos * s + sin * depth, y, -sin * s - cos * depth, 1, 0);
+            if (!mirrored) break;
         }
     }
 
@@ -316,6 +483,15 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
         return stack;
     }
 
+    // голова со значком из ресурс-пака SkyfVanilla
+    private static ItemStack head(String icon, String name, boolean glow, String... lore) {
+        ItemStack stack = item(Material.PLAYER_HEAD, name, glow, lore);
+        ItemMeta meta = stack.getItemMeta();
+        meta.setItemModel(new NamespacedKey("skyfvanilla", icon));
+        stack.setItemMeta(meta);
+        return stack;
+    }
+
     private Menu frame(String title) {
         Menu menu = new Menu();
         menu.inventory = getServer().createInventory(menu, 54, text(title));
@@ -335,31 +511,30 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
 
     private void openMain(Player p) {
         Menu menu = frame(TITLE);
-        button(menu, 4, item(Material.BOOK, "<bold><white>Skyf<#FF8400>Vanilla", true,
+        button(menu, 4, head("info", "<bold><white>Skyf<#FF8400>Vanilla", true,
                 "<gray>Эффекты из частиц для вашего персонажа.",
                 "<gray>В каждом разделе можно выбрать по одному.",
-                "<gray>Эффекты с замком выдаются за ивенты.",
                 "<dark_gray>Открыть меню: /effects"), null);
-        int column = 20;
+        int column = 19;
         for (Part part : Part.values()) {
             Effect now = selected(p, part);
             String current = now == null ? "<red>ничего" : now.name();
-            button(menu, column, item(part.icon, "<#FF8400><bold>" + part.title, now != null,
+            button(menu, column, head(part.key(), "<#FF8400><bold>" + part.title, now != null,
                     "<gray>Сейчас: " + current, "<yellow>Нажмите, чтобы выбрать"), () -> openPart(p, part, 0));
-            button(menu, column + 9, item(now == null ? Material.GRAY_DYE : Material.LIME_DYE,
+            button(menu, column + 9, head(now == null ? "off" : "on",
                     "<white>" + part.title + ": " + (now == null ? "<red>выключено" : "<green>включено"), false,
                     now == null ? "<gray>Эффект не выбран" : "<yellow>Нажмите, чтобы выключить"),
                     now == null ? null : () -> { set(p, "selected." + part.key(), null); openMain(p); });
             column += 2;
         }
         boolean own = showOwn(p);
-        button(menu, 39, item(own ? Material.ENDER_EYE : Material.ENDER_PEARL,
+        button(menu, 39, head(own ? "eye" : "eye_off",
                 "<aqua>Мои эффекты: " + (own ? "<green>вижу" : "<red>скрыты"), false,
                 "<gray>Скрывает частицы только для вас.", "<gray>Другие игроки их видят.",
                 "<yellow>Нажмите, чтобы переключить"), () -> { set(p, "show-own", !own); openMain(p); });
-        button(menu, 41, item(Material.MILK_BUCKET, "<red>Выключить всё", false,
+        button(menu, 41, head("power", "<red>Выключить всё", false,
                 "<gray>Убирает эффекты из всех разделов"), () -> { set(p, "selected", null); openMain(p); });
-        button(menu, 49, item(Material.BARRIER, "<red>Закрыть", false), p::closeInventory);
+        button(menu, 49, head("off", "<red>Закрыть", false), p::closeInventory);
         p.openInventory(menu.inventory);
     }
 
@@ -367,7 +542,7 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
         List<Effect> list = effects.values().stream().filter(e -> e.part() == part).toList();
         int pages = Math.max(1, (list.size() + CONTENT.length - 1) / CONTENT.length);
         Menu menu = frame(TITLE + " <dark_gray>" + (page + 1) + "/" + pages);
-        button(menu, 4, item(part.icon, "<#FF8400><bold>" + part.title, false, "<gray>Выберите один эффект"), null);
+        button(menu, 4, head(part.key(), "<#FF8400><bold>" + part.title, false, "<gray>Выберите один эффект"), null);
         Effect now = selected(p, part);
         for (int i = 0; i < CONTENT.length && page * CONTENT.length + i < list.size(); i++) {
             Effect e = list.get(page * CONTENT.length + i);
@@ -375,18 +550,18 @@ public final class SkyfEffects extends JavaPlugin implements Listener {
             boolean on = now != null && now.id().equals(e.id());
             String state = !open ? "<red>Заблокирован: награда за ивент"
                     : on ? "<green>Включён. Нажмите, чтобы выключить" : "<yellow>Нажмите, чтобы включить";
-            button(menu, CONTENT[i], item(open ? e.icon() : Material.IRON_BARS, e.name(), on, state),
+            button(menu, CONTENT[i], head(open ? e.id() : "lock", e.name(), on, state),
                     !open ? null : () -> {
                         set(p, "selected." + part.key(), on ? null : e.id());
                         openPart(p, part, page);
                     });
         }
-        button(menu, 45, item(Material.ARROW, "<yellow>Назад в меню", false), () -> openMain(p));
-        if (page > 0) button(menu, 48, item(Material.SPECTRAL_ARROW, "<yellow>Прошлая страница", false),
+        button(menu, 45, head("back_arrow", "<yellow>Назад в меню", false), () -> openMain(p));
+        if (page > 0) button(menu, 48, head("prev", "<yellow>Прошлая страница", false),
                 () -> openPart(p, part, page - 1));
-        button(menu, 49, item(Material.MILK_BUCKET, "<red>Выключить эффект раздела", false),
+        button(menu, 49, head("power", "<red>Выключить эффект раздела", false),
                 () -> { set(p, "selected." + part.key(), null); openPart(p, part, page); });
-        if (page < pages - 1) button(menu, 50, item(Material.SPECTRAL_ARROW, "<yellow>Следующая страница", false),
+        if (page < pages - 1) button(menu, 50, head("next", "<yellow>Следующая страница", false),
                 () -> openPart(p, part, page + 1));
         p.openInventory(menu.inventory);
     }
