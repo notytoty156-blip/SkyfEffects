@@ -1,0 +1,99 @@
+# part: head (над головой), back (за спиной), feet (под ногами)
+# locked: true - эффект надо сначала выдать
+# count действует только на эффекты над головой
+period-ticks: 4
+effects:
+  hearts:
+    part: head
+    name: "<red>Сердечки"
+    icon: POPPY
+    particle: HEART
+    count: 1
+  stars:
+    part: head
+    name: "<white>Звёздная пыль"
+    icon: END_ROD
+    particle: END_ROD
+    count: 3
+  sakura:
+    part: head
+    name: "<light_purple>Сакура"
+    icon: CHERRY_SAPLING
+    particle: CHERRY_LEAVES
+    count: 3
+  snow:
+    part: head
+    name: "<aqua>Снежное облако"
+    icon: SNOWBALL
+    particle: SNOWFLAKE
+    count: 4
+  rain:
+    part: head
+    name: "<blue>Дождевая тучка"
+    icon: WATER_BUCKET
+    particle: DUST
+    color: "#8A8F99"
+    count: 10
+  crown:
+    part: head
+    name: "<gold>Корона победителя"
+    icon: GOLD_INGOT
+    particle: DUST
+    color: "#FFC400"
+    count: 8
+    locked: true
+  angel:
+    part: back
+    name: "<white>Крылья ангела"
+    icon: FEATHER
+    particle: DUST
+    color: "#FFFFFF"
+    count: 1
+  demon:
+    part: back
+    name: "<red>Крылья демона"
+    icon: REDSTONE
+    particle: DUST
+    color: "#B00020"
+    count: 1
+  flame:
+    part: back
+    name: "<gold>Огненные крылья"
+    icon: BLAZE_POWDER
+    particle: FLAME
+    count: 1
+  champion:
+    part: back
+    name: "<yellow>Крылья чемпиона"
+    icon: NETHER_STAR
+    particle: DUST
+    color: "#FFD700"
+    count: 1
+    locked: true
+  ring_fire:
+    part: feet
+    name: "<gold>Огненное кольцо"
+    icon: MAGMA_CREAM
+    particle: FLAME
+    count: 1
+  ring_soul:
+    part: feet
+    name: "<dark_aqua>Круг душ"
+    icon: SOUL_LANTERN
+    particle: SOUL_FIRE_FLAME
+    count: 1
+  ring_magic:
+    part: feet
+    name: "<light_purple>Магический круг"
+    icon: AMETHYST_SHARD
+    particle: DUST
+    color: "#B04CFF"
+    count: 1
+  ring_green:
+    part: feet
+    name: "<green>Изумрудный круг"
+    icon: EMERALD
+    particle: DUST
+    color: "#2ECC71"
+    count: 1
+    locked: true
