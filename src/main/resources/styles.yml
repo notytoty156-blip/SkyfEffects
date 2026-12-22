@@ -1,0 +1,81 @@
+# type: glitch, shimmer, stripes, twitch, pulse, wave, flame
+# colors - цвета по порядку (для каждого типа их роль описана в README внутри плагина)
+# locked: true - стиль надо выдать (/animnick grant) или права skyfnicks.style.<id>
+# prefix и suffix (MiniMessage) добавляются вокруг ника
+version: 1
+update-ticks: 3
+prefix: ""
+suffix: ""
+styles:
+  glitch_cyber:
+    type: glitch
+    name: "Кибер-глитч"
+    icon: COMPARATOR
+    colors: "#00E5FF #FF2BD6 #FFFFFF"
+  glitch_red:
+    type: glitch
+    name: "Красный сбой"
+    icon: REDSTONE_TORCH
+    colors: "#FF2D2D #FFFFFF #FF9A9A"
+  shimmer_skyf:
+    type: shimmer
+    name: "Блик SkyfVanilla"
+    icon: BLAZE_POWDER
+    colors: "#FF8400 #FFFFFF #FFC266"
+  shimmer_gold:
+    type: shimmer
+    name: "Золотой блик"
+    icon: GOLD_INGOT
+    colors: "#FFB000 #FFFFFF #FFE27A"
+  shimmer_ice:
+    type: shimmer
+    name: "Ледяной блик"
+    icon: BLUE_ICE
+    colors: "#7FD6FF #FFFFFF #2B7BFF"
+  stripes_skyf:
+    type: stripes
+    name: "Полосы SkyfVanilla"
+    icon: ORANGE_CONCRETE
+    colors: "#FF8400 #FFFFFF"
+  stripes_candy:
+    type: stripes
+    name: "Леденец"
+    icon: SUGAR
+    colors: "#FF2D55 #FFFFFF"
+  twitch_neon:
+    type: twitch
+    name: "Неоновые подёргивания"
+    icon: SLIME_BALL
+    colors: "#39FF14 #00FFD0 #FFFFFF"
+  twitch_violet:
+    type: twitch
+    name: "Фиолетовая дрожь"
+    icon: AMETHYST_SHARD
+    colors: "#B04CFF #FF4FD8 #FFFFFF"
+  pulse_ember:
+    type: pulse
+    name: "Тлеющий уголь"
+    icon: MAGMA_CREAM
+    colors: "#FF3B00 #FFD000"
+  pulse_aqua:
+    type: pulse
+    name: "Морской пульс"
+    icon: HEART_OF_THE_SEA
+    colors: "#00C2FF #E6FBFF"
+  wave_rainbow:
+    type: wave
+    name: "Радужная волна"
+    icon: PRISMARINE_CRYSTALS
+    colors: "#FF2D2D #FF9500 #FFE600 #2ECC40 #1E90FF #8E44FF"
+    locked: true
+  wave_sunset:
+    type: wave
+    name: "Закат"
+    icon: FIREWORK_STAR
+    colors: "#FF512F #F09819 #DD2476"
+  flame:
+    type: flame
+    name: "Живой огонь"
+    icon: BLAZE_ROD
+    colors: "#FF3B00 #FF9500 #FFE066"
+    locked: true

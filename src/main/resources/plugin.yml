@@ -1,13 +1,13 @@
-name: SkyfEffects
-version: 6.0.0
-main: ru.skyf.effects.SkyfEffects
+name: SkyfNicks
+version: 1.0.0
+main: ru.skyf.nicks.SkyfNicks
 api-version: '26.3'
 commands:
-  effects:
-    description: Меню эффектов
-    aliases: [eff]
+  animnick:
+    description: Анимированный ник в табе
+    aliases: [anick, tabnick]
 permissions:
-  skyfeffects.menu:
+  skyfnicks.menu:
     default: op
-  skyfeffects.admin:
+  skyfnicks.admin:
     default: op
